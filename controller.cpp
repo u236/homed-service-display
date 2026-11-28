@@ -28,7 +28,7 @@ Controller::Controller(const QString &configFile) : HOMEd(SERVICE_VERSION, confi
 
 QString Controller::valueString(const QVariant &value)
 {
-    return value.type() == QVariant::Double ? QString::number(qRound(value.toDouble() * 10) / 10.0) : value.toString();
+    return value.type() == QVariant::Double ? QString::number(round(value.toDouble() * 10) / 10.0) : value.toString();
 }
 
 Device Controller::findDevice(const QString &search)
@@ -163,7 +163,7 @@ void Controller::sendData(DisplayObject *display, const QString &filter)
 
                 case 4: // targetTemperature
                 {
-                    addCommand(list, 0, id, {{"val", qRound(properties.value(property).toDouble() / device->options(endpointId, property).value("step").toDouble(1))}});
+                    addCommand(list, 0, id, {{"val", round(properties.value(property).toDouble() / device->options(endpointId, property).value("step").toDouble(1))}});
                     addCommand(list, 0, id + 1, {{"text", valueString(properties.value(property))}, {"text_color", properties.value("running").toBool() ? ACCENT_COLOR : TEXT_COLOR}});
                     break;
                 }

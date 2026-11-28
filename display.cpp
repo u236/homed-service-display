@@ -305,8 +305,8 @@ QList <QString> DisplayObject::window(const QString &name, const QJsonObject &op
             data.insert("min", min);
             data.insert("max", max);
             data.insert("bg_opa10", 0);
-            data.insert("bg_color00", QString::asprintf("#%02x%02x%02x", static_cast <int> (start.r() * 255), static_cast <int> (start.g() * 255), static_cast <int> (start.b() * 255)));
-            data.insert("bg_grad_color00", QString::asprintf("#%02x%02x%02x", static_cast <int> (end.r() * 255), static_cast <int> (end.g() * 255), static_cast <int> (end.b() * 255)));
+            data.insert("bg_color00", QString::asprintf("#%02x%02x%02x", static_cast <int> (round(start.r() * 255)), static_cast <int> (round(start.g() * 255)), static_cast <int> (round(start.b() * 255))));
+            data.insert("bg_grad_color00", QString::asprintf("#%02x%02x%02x", static_cast <int> (round(end.r() * 255)), static_cast <int> (round(end.g() * 255)), static_cast <int> (round(end.b() * 255))));
             data.insert("bg_grad_dir00", 2);
         }
         else if (itemName == "temperature")
@@ -322,8 +322,8 @@ QList <QString> DisplayObject::window(const QString &name, const QJsonObject &op
             if (!option.contains("min") || !option.contains("max"))
                 continue;
 
-            data.insert("min", qRound(option.value("min").toDouble() / step));
-            data.insert("max", qRound(option.value("max").toDouble() / step));
+            data.insert("min", round(option.value("min").toDouble() / step));
+            data.insert("max", round(option.value("max").toDouble() / step));
             data.insert("rotation", 0);
             data.insert("start_angle", 135);
             data.insert("end_angle", 45);
