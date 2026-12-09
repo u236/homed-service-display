@@ -644,9 +644,6 @@ void Controller::mqttReceived(const QByteArray &message, const QMqttTopicName &t
                     break;
                 }
 
-                if (!display.isNull() && (display->id() != id || display->name() != name))
-                    displayEvent(display.data(), Event::aboutToRename);
-
                 display = m_displays->parse(data);
 
                 if (display.isNull())
@@ -658,6 +655,11 @@ void Controller::mqttReceived(const QByteArray &message, const QMqttTopicName &t
 
                 if (index >= 0)
                 {
+                    const Display &current = m_displays->at(index);
+
+                    if (current->id() != display->id() || current->name() != display->name())
+                        displayEvent(current.data(), Event::aboutToRename);
+
                     m_displays->replace(index, display);
                     logInfo << display << "successfully updated";
                     displayEvent(display.data(), Event::updated);
