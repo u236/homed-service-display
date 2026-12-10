@@ -164,7 +164,7 @@ void Controller::sendData(DisplayObject *display, const QString &filter)
                 case 4: // targetTemperature
                 {
                     addCommand(list, 0, id, {{"val", round(properties.value(property).toDouble() / device->options(endpointId, property).value("step").toDouble(1))}});
-                    addCommand(list, 0, id + 1, {{"text", valueString(properties.value(property))}, {"text_color", properties.value("running").toBool() ? ACCENT_COLOR : TEXT_COLOR}});
+                    addCommand(list, 0, id + 1, {{"text", valueString(properties.value(property))}, {"text_color", properties.value(QString(property).replace(itemName, "running")).toBool() ? ACCENT_COLOR : TEXT_COLOR}});
                     break;
                 }
 
@@ -207,8 +207,8 @@ void Controller::sendData(DisplayObject *display, const QString &filter)
 
                 case 2: // thermostat
                 {
-                    addCommand(list, item.page, item.id + 2, {{"text", valueString(properties.value("temperature"))}});
-                    addCommand(list, item.page, item.id, {{"text", valueString(properties.value("targetTemperature"))}, {"text_color", properties.value("running").toBool() ? ACCENT_COLOR : TEXT_COLOR}});
+                    addCommand(list, item.page, item.id + 2, {{"text", valueString(properties.value(QString(item.expose).replace(itemName, "temperature")))}});
+                    addCommand(list, item.page, item.id, {{"text", valueString(properties.value(QString(item.expose).replace(itemName, "targetTemperature")))}, {"text_color", properties.value(QString(item.expose).replace(itemName, "running")).toBool() ? ACCENT_COLOR : TEXT_COLOR}});
                     break;
                 }
 
@@ -294,7 +294,7 @@ void Controller::showWindow(DisplayObject *display, const DisplayItem &item)
         {
             QString property = QString(item.expose).replace(itemName, it->toString());
 
-            if (property.startsWith("colorMode") || (itemName == "thermostat" && property != "temperature" && !options.contains(property)))
+            if (property.startsWith("colorMode") || (itemName == "thermostat" && it->toString() != "temperature" && !options.contains(property)))
                 continue;
 
             display->properties().append(property);
@@ -536,10 +536,10 @@ void Controller::mqttReceived(const QByteArray &message, const QMqttTopicName &t
                     return;
                 }
 
-                if (event == "changed" && display->properties().value((id - WINDOW_ID - 3) / 2) == "targetTemperature")
+                if (event == "changed" && display->properties().value((id - WINDOW_ID - 3) / 2).split('_').value(0) == "targetTemperature")
                 {
                     QList <QString> list;
-                    addCommand(list, 0, id + 1, {{"text", valueString(json.value("val").toInt() * device->options(endpointId, "targetTemperature").value("step").toDouble(1))}, {"text_color", HEADER_COLOR}});
+                    addCommand(list, 0, id + 1, {{"text", valueString(json.value("val").toInt() * device->options(endpointId, display->properties().value((id - WINDOW_ID - 3) / 2)).value("step").toDouble(1))}, {"text_color", HEADER_COLOR}});
                     publishCommands(display.data(), list);
                 }
 
