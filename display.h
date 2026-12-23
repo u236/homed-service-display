@@ -59,8 +59,8 @@ class DisplayObject : public AbstractDeviceObject
 
 public:
 
-    DisplayObject(const QString &id, quint16 width, quint16 height, quint16 home, const QString &name, const QJsonArray &pages) :
-        AbstractDeviceObject(name.isEmpty() ? id : name), m_id(id), m_width(width), m_height(height), m_home(home), m_control(0), m_time(0), m_pages(pages) {}
+    DisplayObject(const QString &id, quint16 width, quint16 height, const QString &name) :
+        AbstractDeviceObject(name.isEmpty() ? id : name), m_id(id), m_width(width), m_height(height), m_home(0), m_control(0), m_time(0) {}
 
     inline QString id(void) { return m_id; }
 
@@ -69,7 +69,9 @@ public:
 
     inline quint16 width(void) { return m_width; }
     inline quint16 height(void) { return m_height; }
+
     inline quint16 home(void) { return m_home; }
+    inline void setHome(quint16 value) { m_home = value; }
 
     inline quint16 control(void) { return m_control; }
     inline void setControl(quint16 value) { m_control = value; }
@@ -78,6 +80,7 @@ public:
     inline void setTime(qint64 value) { m_time = value; }
 
     inline QJsonArray pages(void) { return m_pages; }
+    inline void setPages(const QJsonArray &value) { m_pages = value; }
 
     inline QList <QString> &properties(void) { return m_properties; }
     inline QList <DisplayItem> &items(void) { return m_items; }

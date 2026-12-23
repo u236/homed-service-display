@@ -464,8 +464,17 @@ Display DisplayList::parse(const QJsonObject &json)
         Expose light(new LightObject), idle(new SensorObject("idle")), antiburn(new ToggleObject("antiburn"));
         Endpoint endpoint;
 
-        display = Display(new DisplayObject(id, width, height, static_cast <quint16> (json.value("home").toInt()), mqttSafe(json.value("name").toString()), pages));
+        display = Display(new DisplayObject(id, width, height, mqttSafe(json.value("name").toString())));
         endpoint = Endpoint(new EndpointObject(DEFAULT_ENDPOINT, reinterpret_cast <const Device &> (display)));
+
+        display->setActive(json.value("active").toBool(true));
+        display->setDiscovery(json.value("discovery").toBool());
+        display->setCloud(json.value("cloud").toBool());
+        display->setNote(json.value("note").toString());
+        display->setHome(static_cast <quint16> (json.value("home").toInt()));
+        display->setPages(pages);
+
+        display->endpoints().insert(endpoint->id(), endpoint);
 
         light->setParent(endpoint.data());
         endpoint->exposes().append(light);
@@ -475,21 +484,6 @@ Display DisplayList::parse(const QJsonObject &json)
 
         antiburn->setParent(endpoint.data());
         endpoint->exposes().append(antiburn);
-
-        if (json.contains("active"))
-            display->setActive(json.value("active").toBool());
-
-        if (json.contains("discovery"))
-            display->setDiscovery(json.value("discovery").toBool());
-
-        if (json.contains("cloud"))
-            display->setCloud(json.value("cloud").toBool());
-
-        if (!display->active())
-            display->setAvailability(Availability::Offline);
-
-        display->setNote(json.value("note").toString());
-        display->endpoints().insert(endpoint->id(), endpoint);
 
         display->options().insert("light",    QList <QVariant> {"level"});
         display->options().insert("idle",     QMap <QString, QVariant> {{"type", "sensor"}, {"icon", "mdi:timer-sand"}});
@@ -530,19 +524,16 @@ QJsonArray DisplayList::serialize(void)
     for (int i = 0; i < count(); i++)
     {
         const Display &display = at(i);
-        QJsonObject json = {{"id", display->id()}, {"width", display->width()}, {"height", display->height()}, {"active", display->active()}, {"discovery", display->discovery()}, {"cloud", display->cloud()}};
+        QJsonObject json = {{"id", display->id()}, {"width", display->width()}, {"height", display->height()}, {"name", display->name()}, {"active", display->active()}, {"discovery", display->discovery()}, {"cloud", display->cloud()}};
 
-        if (display->name() != display->id())
-            json.insert("name", display->name());
+        if (!display->note().isEmpty())
+            json.insert("note", display->note());
 
         if (display->home())
             json.insert("home", display->home());
 
         if (!display->pages().isEmpty())
             json.insert("pages", display->pages());
-
-        if (!display->note().isEmpty())
-            json.insert("note", display->note());
 
         array.append(json);
     }
